@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>JARVIS · DIALED HQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Michroma&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050608;--pn:#0B1015;--pn2:#0e141a;--ln:#ffffff10;--ln2:#ffffff1f;--cy:#00D9FF;--bl:#007BFF;--em:#00E5A0;--rd:#E0656B;--am:#F2C46B;--ink:#fff;--mute:#94a0ab;--dim:#5b6570;--st:var(--cy)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 700px at 50% 30%,#06141c 0%,var(--bg) 60%);color:var(--ink);font:15px/1.5 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:1px solid var(--cy);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.lbl{font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#c9d2da}
+.tag{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:3px;font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;border:1px solid}
+.tag.live{color:var(--em);border-color:#00E5A044;background:#00E5A00d}.tag.off{color:var(--dim);border-color:#ffffff22}.tag.err{color:var(--rd);border-color:#E0656B55;background:#E0656B0d}.tag.wait{color:var(--am);border-color:#F2C46B44}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- top bar -->
+<style>
+header{display:flex;align-items:center;gap:14px;height:60px;padding:0 24px;border-bottom:1px solid var(--ln)}
+header .br{font-family:Michroma,Geist,sans-serif;font-size:15px;letter-spacing:.12em}
+header .br i{font-style:normal;color:var(--dim);margin:0 8px}
+header .sub{font-family:Michroma,sans-serif;font-size:10.5px;letter-spacing:.28em;color:var(--mute)}
+header .sp{flex:1}
+header .who{font-size:13px;color:var(--mute)}
+header button.lnk{background:none;border:1px solid var(--ln2);border-radius:6px;padding:5px 10px;font-size:12.5px;color:var(--mute)}
+@media(max-width:700px){header .sub{display:none}}
+</style>
+<header>
+ <span class="br">DIALED<i>/</i>HQ</span><span class="sub">JARVIS VOICE</span><span class="sp"></span>
+ <span class="who" id="who"></span><button class="lnk" id="outBtn" hidden>Sign out</button>
+</header>
+
+<!-- sign in -->
+<style>
+#signin{max-width:380px;margin:12vh auto 0;padding:28px;border:1px solid var(--ln2);border-radius:14px;background:#0b1015cc}
+#signin h1{font-family:Michroma,sans-serif;font-size:20px;letter-spacing:.12em;margin:0 0 6px}
+#signin p{color:var(--mute);margin:0 0 18px;font-size:14px}
+#signin label{display:block;font-size:13px;color:var(--mute);margin:12px 0 5px}
+#signin input{width:100%;height:44px;border-radius:8px;border:1px solid var(--ln2);background:#05080b;padding:0 12px;font-size:16px}
+#signin button{width:100%;height:46px;margin-top:18px;border:0;border-radius:8px;background:var(--cy);color:#001017;font-weight:600}
+#signin .err{color:var(--rd);font-size:13.5px;min-height:20px;margin-top:10px}
+</style>
+<form id="signin" hidden autocomplete="on">
+ <h1>JARVIS</h1>
+ <p>Founders only. Sign in with your DIALED owner account.</p>
+ <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
+ <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+ <button type="submit" id="siBtn">Sign in</button>
+ <div class="err" id="siErr" role="alert"></div>
+</form>
+
+<!-- voice core -->
+<style>
+main{max-width:1240px;margin:0 auto;padding:10px 20px 40px}
+#core{position:relative;display:grid;place-items:center;height:min(56vh,520px);min-height:340px}
+#viz{position:absolute;inset:0;width:100%;height:100%}
+#core .ttl{position:relative;z-index:1;text-align:center;pointer-events:none;margin-top:min(36vh,330px)}
+#core .ttl b{display:block;font-family:Michroma,sans-serif;font-weight:400;font-size:clamp(20px,3vw,30px);letter-spacing:.22em}
+#state{display:inline-block;margin-top:6px;font-family:Michroma,sans-serif;font-size:11px;letter-spacing:.32em;color:var(--st);text-transform:uppercase}
+#caption{min-height:52px;max-width:760px;margin:6px auto 0;text-align:center;font-size:17px;color:#dfe7ee;line-height:1.45}
+#caption .you{color:var(--mute)}
+#ctrl{display:flex;justify-content:center;gap:12px;margin:16px 0 6px;flex-wrap:wrap}
+#ctrl button{height:46px;padding:0 20px;border-radius:23px;border:1px solid var(--ln2);background:#0b1015;font-size:14px;color:#dfe7ee;display:inline-flex;align-items:center;gap:8px}
+#ctrl #goBtn{background:var(--cy);color:#001017;border-color:var(--cy);font-weight:600;min-width:220px;justify-content:center}
+#ctrl #goBtn.on{background:#0b1015;color:var(--rd);border-color:#E0656B66}
+#hint{text-align:center;color:var(--dim);font-size:13px;min-height:20px}
+</style>
+<main id="app" hidden>
+<section id="core" aria-label="JARVIS">
+ <canvas id="viz" aria-hidden="true"></canvas>
+ <div class="ttl"><b>DIALED INTELLIGENCE</b><span id="state" role="status">Standby</span></div>
+</section>
+<div id="caption" aria-live="polite"></div>
+<div id="ctrl">
+ <button id="goBtn" type="button">Start conversation</button>
+ <button id="setBtn" type="button" aria-expanded="false">Settings</button>
+</div>
+<div id="hint"></div>
+
+<!-- settings -->
+<style>
+#settings{max-width:760px;margin:10px auto 0;padding:16px 18px;border:1px solid var(--ln2);border-radius:12px;background:#0b1015;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 22px}
+#settings label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:#c9d2da;min-height:40px}
+#settings select{background:#05080b;border:1px solid var(--ln2);border-radius:6px;height:36px;padding:0 8px;font-size:14px}
+#settings input[type=checkbox]{width:20px;height:20px;accent-color:var(--cy)}
+#settings p{grid-column:1/-1;margin:0;color:var(--dim);font-size:12.5px}
+</style>
+<div id="settings" hidden>
+ <label>“Hey JARVIS” wake phrase<input type="checkbox" id="sWake" checked></label>
+ <label>Go to standby after silence<select id="sSleep"><option value="0">Never</option><option value="3">3 min</option><option value="10">10 min</option><option value="30">30 min</option></select></label>
+ <label>Microphone type<select id="sMic"><option value="laptop">Laptop / desk mic</option><option value="headset">Headset / AirPods</option></select></label>
+ <label>Reply timing<select id="sEager"><option value="auto">Natural</option><option value="high">Faster</option><option value="low">Let me finish</option></select></label>
+ <p>Voice runs on OpenAI Realtime and is billed per minute of conversation. Standby closes the voice connection, so nothing is billed while JARVIS waits for “Hey JARVIS”. The wake phrase uses Chrome’s built-in speech recognition while in standby.</p>
+</div>
+
+<!-- dashboard -->
+<style>
+#panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:26px}
+.pn{position:relative;padding:16px 18px;border:1px solid var(--ln);border-radius:12px;background:linear-gradient(180deg,#0b1015,#080c10);transition:border-color .4s,box-shadow .4s}
+.pn.hot{border-color:#00D9FF88;box-shadow:0 0 0 1px #00D9FF33,0 0 28px #00D9FF22}
+.pn h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}
+.pn .big{font-size:32px;font-weight:600;line-height:1.1}
+.pn .sm{color:var(--mute);font-size:13px;margin-top:4px}
+.pn .rows{margin-top:10px;display:grid;gap:5px;font-size:13.5px}
+.pn .rows div{display:flex;justify-content:space-between;gap:10px;color:#c9d2da}
+.pn .rows span:last-child{font-variant-numeric:tabular-nums;color:#fff}
+.pn svg{width:100%;height:46px;margin-top:8px;display:block}
+.pn .why{color:var(--dim);font-size:12.5px;margin-top:8px}
+#hist{margin-top:26px;border:1px solid var(--ln);border-radius:12px;background:#080c10;padding:14px 18px}
+#hist h3{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+#hist h3 button{background:none;border:1px solid var(--ln2);border-radius:6px;padding:3px 9px;font-size:12px;color:var(--mute)}
+#log{max-height:260px;overflow:auto;display:grid;gap:8px;font-size:14px}
+#log .u{color:var(--mute)}#log .a{color:#e6eef5}#log b{font-weight:500;color:var(--cy);margin-right:6px;font-size:12px;letter-spacing:.08em}
+#log .u b{color:var(--dim)}
+footer{margin-top:22px;text-align:center;color:var(--dim);font-size:12px}
+</style>
+<section id="panels" aria-label="Business data"></section>
+<section id="hist"><h3><span class="lbl">Conversation</span><button id="clrBtn" type="button">Clear</button></h3><div id="log"></div></section>
+<footer>Figures come only from connected DIALED sources. Panels marked “Not connected” have no live source yet.</footer>
+</main>
+
+<audio id="out" autoplay playsinline></audio>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
+<script>
+{
+/* ======================= config ======================= */
+const CFG=Object.assign({
+  supabaseUrl:'https://dqdfphrisvehfqpzclij.supabase.co',
+  supabaseKey:'',              // the public (anon/publishable) key, same one the iOS app ships with
+  realtimeUrl:'https://api.openai.com/v1/realtime/calls',
+},window.JARVIS_CONFIG||{});
+const FN=CFG.supabaseUrl+'/functions/v1/jarvis';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('jv_'+k);return v==null?d:JSON.parse(v)}catch(_){return d}},set(k,v){try{localStorage.setItem('jv_'+k,JSON.stringify(v))}catch(_){}}};
+const log=(...a)=>{if(window.JARVIS_DEBUG)console.log('[jarvis]',...a)};
+
+/* ======================= settings ======================= */
+const S=Object.assign({wake:true,sleep:0,mic:'laptop',eager:'auto'},store.get('settings',{}));
+const saveS=()=>store.set('settings',S);
+$('sWake').checked=S.wake;$('sSleep').value=String(S.sleep);$('sMic').value=S.mic;$('sEager').value=S.eager;
+$('sWake').onchange=e=>{S.wake=e.target.checked;saveS();if(state==='standby')S.wake?wake.start():wake.stop();hintStandby()};
+$('sSleep').onchange=e=>{S.sleep=+e.target.value;saveS()};
+$('sMic').onchange=e=>{S.mic=e.target.value;saveS()};
+$('sEager').onchange=e=>{S.eager=e.target.value;saveS();if(link)link.send({type:'session.update',session:{type:'realtime',audio:{input:{turn_detection:{type:'semantic_vad',eagerness:S.eager,create_response:true,interrupt_response:true}}}}})};
+$('setBtn').onclick=()=>{const h=$('settings').hidden=!$('settings').hidden;$('setBtn').setAttribute('aria-expanded',String(!h))};
+
+/* ======================= auth ======================= */
+const sb=window.supabase&&CFG.supabaseKey?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true}}):(window.JARVIS_SB||null);
+let user=null,firstName='';
+async function token(){if(!sb)throw{code:'config',message:'JARVIS isn’t configured (missing Supabase key).'};const{data}=await sb.auth.getSession();if(!data.session)throw{code:'auth',message:'Please sign in again.'};return data.session.access_token}
+async function api(path,body){
+  const r=await fetch(FN+'/'+path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token(),apikey:CFG.supabaseKey},body:JSON.stringify(body||{})});
+  let j={};try{j=await r.json()}catch(_){}
+  if(!r.ok)throw Object.assign({code:j.code||('http_'+r.status),message:j.error||('Server error '+r.status)},{status:r.status});
+  return j;
+}
+function showSignin(msg){$('signin').hidden=false;$('app').hidden=true;$('outBtn').hidden=true;$('who').textContent='';if(msg)$('siErr').textContent=msg}
+async function showApp(sess){user=sess.user;firstName=(user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name)||'').split(' ')[0];
+  $('signin').hidden=true;$('app').hidden=false;$('outBtn').hidden=false;$('who').textContent=user.email||'';
+  setState('standby');renderLog();loadPanels();hintStandby();if(S.wake)wake.start()}
+$('signin').onsubmit=async e=>{e.preventDefault();$('siErr').textContent='';$('siBtn').disabled=true;
+  try{if(!sb)throw{message:'JARVIS isn’t configured yet (missing Supabase key).'};const{data,error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error)throw error;$('pw').value='';
+    try{await api('tool',{name:'business_overview'})}catch(x){if(x.code==='not_owner'){await sb.auth.signOut();throw{message:'That account isn’t a DIALED owner.'}}}
+    showApp(data.session)}
+  catch(x){$('siErr').textContent=/invalid/i.test(x.message||'')?'Email or password is incorrect.':(x.message||'Couldn’t sign in.')}
+  finally{$('siBtn').disabled=false}};
+$('outBtn').onclick=async()=>{await stopAll('signout');try{await sb.auth.signOut()}catch(_){}showSignin()};
+
+/* ======================= state + UI ======================= */
+let state='off',active=false;   // active = conversation mode on (until the founder turns it off)
+const COLORS={standby:'#5b6570',connecting:'#F2C46B',reconnecting:'#F2C46B',listening:'#00D9FF',hearing:'#00E5A0',processing:'#F2C46B',speaking:'#8CF2FF',error:'#E0656B'};
+const LABEL={standby:'Standby',connecting:'Connecting',reconnecting:'Reconnecting',listening:'Listening',hearing:'Hearing you',processing:'Thinking',speaking:'Speaking',error:'Attention'};
+function setState(s){if(state===s)return;state=s;log('state',s);document.documentElement.style.setProperty('--st',COLORS[s]||'#00D9FF');$('state').textContent=LABEL[s]||s;
+  $('goBtn').textContent=active?'End conversation':'Start conversation';$('goBtn').classList.toggle('on',active);window.__jvState=s}
+function caption(t,cls){$('caption').innerHTML=cls?`<span class="${cls}">${esc(t)}</span>`:esc(t)}
+function hint(t){$('hint').textContent=t||''}
+function hintStandby(){if(state!=='standby')return;hint(S.wake&&wake.ok?'Say “Hey JARVIS”, or press Space, to start.':'Press Space or tap Start to talk. After that it’s hands-free.')}
+
+/* conversation history: kept locally, replayed into each new voice session for follow-ups */
+let H=store.get('history',[]);if(!Array.isArray(H))H=[];
+const saveH=()=>{H=H.slice(-40);store.set('history',H)};
+function addTurn(role,text){text=String(text||'').trim();if(!text)return;H.push({role,text,at:Date.now()});saveH();renderLog()}
+function renderLog(){$('log').innerHTML=H.slice(-30).map(t=>`<div class="${t.role==='user'?'u':'a'}"><b>${t.role==='user'?'YOU':'JARVIS'}</b>${esc(t.text)}</div>`).join('')||'<div class="u">No conversation yet.</div>';$('log').scrollTop=1e9}
+$('clrBtn').onclick=()=>{H=[];saveH();renderLog()};
+
+/* ======================= microphone ======================= */
+let mic=null,micTrack=null,actx=null,micAn=null,outAn=null,micSrc=null,outSrc=null;
+const MIC_C={echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1};
+async function getMic(){
+  const s=await navigator.mediaDevices.getUserMedia({audio:MIC_C});
+  if(mic&&mic!==s)mic.getTracks().forEach(t=>t.stop());
+  mic=s;micTrack=s.getAudioTracks()[0];
+  micTrack.onended=()=>{log('mic ended');if(active)reMic()};
+  ensureAudio();if(micSrc)try{micSrc.disconnect()}catch(_){}micSrc=actx.createMediaStreamSource(s);micSrc.connect(micAn);
+  return micTrack;
+}
+let reMicBusy=false;
+async function reMic(){if(reMicBusy)return;reMicBusy=true;caption('Microphone disconnected. Reconnecting…');
+  for(let i=0;i<20&&active;i++){try{const t=await getMic();if(link)await link.replaceTrack(t);caption('Microphone back.');break}catch(_){await sleep(Math.min(4000,500*(i+1)))}}
+  reMicBusy=false}
+navigator.mediaDevices&&navigator.mediaDevices.addEventListener&&navigator.mediaDevices.addEventListener('devicechange',()=>{if(active&&(!micTrack||micTrack.readyState==='ended'))reMic()});
+function ensureAudio(){if(actx)return;actx=new (window.AudioContext||window.webkitAudioContext)();
+  micAn=actx.createAnalyser();micAn.fftSize=512;micAn.smoothingTimeConstant=.72;outAn=actx.createAnalyser();outAn.fftSize=512;outAn.smoothingTimeConstant=.65}
+function attachOut(stream){ensureAudio();const a=$('out');a.srcObject=stream;a.volume=1;a.play().catch(()=>{});if(outSrc)try{outSrc.disconnect()}catch(_){}outSrc=actx.createMediaStreamSource(stream);outSrc.connect(outAn)}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ======================= realtime link (WebRTC to OpenAI) ======================= */
+function WebRTCLink(){
+  const L={pc:null,dc:null,h:{},closed:false,sender:null};
+  L.on=(n,f)=>{(L.h[n]=L.h[n]||[]).push(f)};const emit=(n,x)=>(L.h[n]||[]).forEach(f=>f(x));
+  L.connect=async(key,track)=>{
+    const pc=L.pc=new RTCPeerConnection();
+    pc.ontrack=e=>emit('audio',e.streams[0]);
+    L.sender=pc.addTrack(track,new MediaStream([track]));
+    const dc=L.dc=pc.createDataChannel('oai-events');
+    dc.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}emit('event',m)};
+    dc.onopen=()=>emit('open');dc.onclose=()=>{if(!L.closed)emit('drop','datachannel closed')};
+    pc.onconnectionstatechange=()=>{const s=pc.connectionState;log('pc',s);if(L.closed)return;if(s==='failed')emit('drop','connection failed');if(s==='disconnected'){clearTimeout(L.dt);L.dt=setTimeout(()=>{if(pc.connectionState==='disconnected')emit('drop','connection lost')},2500)}};
+    const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+    const r=await fetch(CFG.realtimeUrl,{method:'POST',body:offer.sdp,headers:{Authorization:'Bearer '+key,'Content-Type':'application/sdp'}});
+    if(!r.ok)throw{code:'sdp_'+r.status,message:'Voice connection was refused ('+r.status+').'};
+    await pc.setRemoteDescription({type:'answer',sdp:await r.text()});
+    await new Promise((res,rej)=>{if(dc.readyState==='open')return res();const t=setTimeout(()=>rej({code:'timeout',message:'Voice connection timed out.'}),12000);dc.addEventListener('open',()=>{clearTimeout(t);res()},{once:true})});
+  };
+  L.send=m=>{if(L.dc&&L.dc.readyState==='open')L.dc.send(JSON.stringify(m))};
+  L.replaceTrack=t=>L.sender?L.sender.replaceTrack(t):null;
+  L.close=()=>{L.closed=true;try{L.dc&&L.dc.close()}catch(_){}try{L.pc&&L.pc.close()}catch(_){}};
+  return L;
+}
+const makeLink=()=>(window.JARVIS_TRANSPORT?window.JARVIS_TRANSPORT():WebRTCLink());
+
+/* ======================= conversation engine ======================= */
+let link=null,linkGen=0,connecting=false,greetNext=false,retry=0,lastActivity=Date.now(),respActive=false,aiText='',userPartial='',pendingCalls=0,standbyAfterReply=false;
+async function start(reason){
+  if(active&&link)return;active=true;greetNext=true;wake.stop();setState('connecting');hint('');caption('');
+  try{ensureAudio();if(actx.state==='suspended')await actx.resume().catch(()=>{});await getMic()}
+  catch(e){active=false;setState('error');caption(!navigator.mediaDevices?'The microphone needs this page on https.':e&&e.name==='NotAllowedError'?'Microphone access is blocked. Allow it in the address bar, then try again.':e&&e.name==='NotFoundError'?'No microphone found. Plug one in, then try again.':'Couldn’t open the microphone ('+(e&&e.name||'error')+').');return}
+  await connect();
+}
+async function connect(){
+  if(!active||connecting)return;connecting=true;const gen=++linkGen;
+  if(link){link.close();link=null}
+  try{
+    const sess=await api('session',{name:firstName,mic:S.mic,eagerness:S.eager});
+    if(!active||gen!==linkGen){connecting=false;return}if(sess.name&&!firstName)firstName=sess.name;
+    const L=makeLink();link=L;
+    L.on('audio',attachOut);
+    L.on('event',ev=>{if(gen===linkGen)onEvent(ev)});
+    L.on('drop',why=>{if(gen===linkGen&&active){log('drop',why);reconnect(why)}});
+    await L.connect(sess.value,micTrack);
+    if(gen!==linkGen){L.close();connecting=false;return}
+    connecting=false;retry=0;lastActivity=Date.now();
+    replayHistory();
+    if(greetNext){greetNext=false;greet()}else{setState('listening');caption('Reconnected. Go ahead.')}
+  }catch(e){
+    connecting=false;log('connect error',e);
+    const fatal={no_key:'JARVIS voice isn’t set up yet: the OpenAI key is missing on the server.',bad_key:'The server’s OpenAI key was rejected.',openai_quota:'OpenAI billing or quota limit reached.',not_owner:'This account isn’t a DIALED owner.',auth:'Please sign in again.',config:e.message,rate:e.message}[e.code];
+    if(fatal){active=false;stopLink();setState('error');caption(fatal);if(e.code==='auth')showSignin('Please sign in again.');return}
+    reconnect(e.message||'error');
+  }
+}
+async function reconnect(why){
+  if(!active)return;stopLink();setState('reconnecting');
+  const wait=Math.min(10000,400*2**retry);retry++;
+  caption(retry>1?`Connection lost. Retrying in ${Math.round(wait/1000)||1}s…`:'Reconnecting…');
+  await sleep(wait);if(active&&!link)connect();
+}
+function stopLink(){linkGen++;if(link){link.close();link=null}respActive=false;pendingCalls=0}
+async function stopAll(why){active=false;stopLink();if(mic){mic.getTracks().forEach(t=>t.stop());mic=null;micTrack=null}const a=$('out');a.srcObject=null;setState('standby');hintStandby();if(why!=='signout'&&S.wake)wake.start()}
+$('goBtn').onclick=()=>active?endConversation():start('button');
+addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)&&!$('app').hidden){e.preventDefault();active?endConversation():start('key')}if(e.code==='Escape'&&active)endConversation()});
+function endConversation(){caption('Standing by.');stopAll('user')}
+
+function replayHistory(){
+  // bring recent turns into the new session so follow-ups work after a reconnect or a new conversation
+  const recent=H.filter(t=>Date.now()-t.at<6*3600e3).slice(-12);
+  for(const t of recent)link.send({type:'conversation.item.create',item:{type:'message',role:t.role==='user'?'user':'assistant',content:[{type:t.role==='user'?'input_text':'output_text',text:t.text}]}});
+}
+function greet(){
+  const name=firstName||'';
+  setState('processing');
+  link.send({type:'response.create',response:{instructions:`Greet the founder in one short sentence, exactly in this spirit: "Welcome back${name?' '+name:''}. What can I help you with?" Then stop and listen.`}});
+}
+
+function onEvent(ev){
+  const t=ev.type;lastActivity=Date.now();
+  switch(t){
+    case 'session.created':case 'session.updated':break;
+    case 'input_audio_buffer.speech_started':
+      // barge-in: silence JARVIS at once; the server cancels and truncates the reply
+      if(state==='speaking'||respActive){$('out').volume=0;if(respActive)link.send({type:'response.cancel'});link.send({type:'output_audio_buffer.clear'})}
+      userPartial='';setState('hearing');caption('…','you');break;
+    case 'input_audio_buffer.speech_stopped':setState('processing');break;
+    case 'conversation.item.input_audio_transcription.delta':userPartial+=ev.delta||'';caption(userPartial,'you');break;
+    case 'conversation.item.input_audio_transcription.completed':{const tx=(ev.transcript||'').trim();if(tx){addTurn('user',tx);caption(tx,'you')}userPartial='';break}
+    case 'response.created':respActive=true;aiText='';if(state!=='hearing')setState('processing');break;
+    case 'output_audio_buffer.started':$('out').volume=1;setState('speaking');break;
+    case 'response.output_audio_transcript.delta':aiText+=ev.delta||'';caption(aiText);break;
+    case 'response.output_audio_transcript.done':if(ev.transcript)aiText=ev.transcript;break;
+    case 'output_audio_buffer.stopped':case 'output_audio_buffer.cleared':
+      if(state==='speaking'){setState('listening');if(standbyAfterReply){standbyAfterReply=false;setTimeout(endConversation,300)}}break;
+    case 'response.done':{
+      respActive=false;const r=ev.response||{};
+      const said=(aiText||'').trim();if(said)addTurn('assistant',said+(r.status==='cancelled'?' …':''));aiText='';
+      const calls=(r.output||[]).filter(o=>o.type==='function_call');
+      if(calls.length)runCalls(calls);
+      else if(state==='processing')setState('listening');
+      if(r.status==='failed'){const m=r.status_details&&r.status_details.error&&r.status_details.error.message;caption(m?('Problem: '+m):'That reply failed. Please ask again.');setState('listening')}
+      break}
+    case 'error':{const e=ev.error||{};log('server error',e);
+      if(e.code==='session_expired'||/expired/i.test(e.message||'')){reconnect('expired');break}
+      if(e.code==='response_cancel_not_active'||/no active response/i.test(e.message||''))break;
+      caption('Voice service: '+(e.message||'error'));break}
+  }
+}
+
+/* tools: business data runs on the server with the founder's sign-in; standby runs here */
+async function runCalls(calls){
+  setState('processing');pendingCalls+=calls.length;const gen=linkGen;
+  await Promise.all(calls.map(async c=>{
+    let args={};try{args=JSON.parse(c.arguments||'{}')}catch(_){}
+    let out;
+    if(c.name==='standby'){standbyAfterReply=true;out={ok:true,note:'Say a brief sign-off now.'}}
+    else{hint('Checking '+(TOOL_LABEL[c.name]||c.name)+'…');
+      try{out=await api('tool',{name:c.name,args});updatePanel(c.name,out,true)}
+      catch(e){out={connected:false,ok:false,error:e.message||'request failed',note:'The data request failed. Say so; do not estimate.'}}
+      hint('')}
+    if(gen!==linkGen||!link)return;
+    link.send({type:'conversation.item.create',item:{type:'function_call_output',call_id:c.call_id,output:JSON.stringify(out).slice(0,12000)}});
+  }));
+  pendingCalls=0;
+  if(gen===linkGen&&link)link.send({type:'response.create'});
+}
+
+/* idle → standby (optional, saves cost) */
+setInterval(()=>{if(active&&S.sleep>0&&state==='listening'&&Date.now()-lastActivity>S.sleep*60e3){caption('Standing by. Say “Hey JARVIS” when you need me.');stopAll('idle')}},5000);
+
+/* ======================= wake phrase (standby only) ======================= */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const WAKE=/\b(hey|hi|hay|ok|okay|yo)[,.!]?\s+(jarvis|jarvi|jarvus|jervis|javis|travis)\b/i;
+const wake={ok:!!SR,rec:null,on:false,
+  start(){if(!SR||this.on||active||!S.wake||$('app').hidden)return;this.on=true;const r=this.rec=new SR();r.continuous=true;r.interimResults=true;r.lang='en-CA';
+    r.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';if(WAKE.test(t)){log('wake',t);this.stop();start('wake')}};
+    r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){this.ok=false;this.on=false;hintStandby()}};
+    r.onend=()=>{if(this.on&&!active)setTimeout(()=>{if(this.on&&!active)try{r.start()}catch(_){}},250)};
+    try{r.start()}catch(_){this.on=false}},
+  stop(){this.on=false;if(this.rec)try{this.rec.abort()}catch(_){}this.rec=null}};
+window.__jv={start,endConversation,onEvent,get state(){return state},get active(){return active},get history(){return H},wake,reMic};
+
+/* ======================= visualizer (real audio frequencies) ======================= */
+const cv=$('viz'),g=cv.getContext('2d');let W=0,Hh=0,DPR=1;
+const fit=()=>{DPR=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;Hh=cv.clientHeight;cv.width=W*DPR;cv.height=Hh*DPR};
+const ro=new ResizeObserver(fit);ro.observe(cv);fit();
+const bins=new Uint8Array(256);let sm=new Float32Array(96),phase=0;
+function frame(ts){
+  requestAnimationFrame(frame);
+  const an=state==='speaking'?outAn:(state==='hearing'||state==='listening')?micAn:null;
+  if(an){an.getByteFrequencyData(bins)}else bins.fill(0);
+  g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,Hh);
+  const cx=W/2,cy=Hh*.42,R=Math.min(W,Hh)*.18,col=COLORS[state]||'#00D9FF';phase+=state==='processing'||state==='connecting'||state==='reconnecting'?.045:.008;
+  let lvl=0;for(let i=0;i<96;i++){const k=i<48?i:95-i,f=1+Math.floor(Math.pow(k/47,1.6)*46),b=Math.max(bins[f],bins[f+1]*.8)/255;sm[i]+=(b-sm[i])*(b>sm[i]?.5:.18);lvl+=sm[i]}lvl/=96;
+  const breathe=state==='standby'?.5+.5*Math.sin(ts/1400):1;
+  // glow
+  const gr=g.createRadialGradient(cx,cy,R*.2,cx,cy,R*2.6);gr.addColorStop(0,col+(state==='standby'?'22':'40'));gr.addColorStop(1,'transparent');g.fillStyle=gr;g.fillRect(0,0,W,Hh);
+  // core orb
+  g.beginPath();g.arc(cx,cy,R*(.55+lvl*.5)*(.96+.04*breathe),0,Math.PI*2);const og=g.createRadialGradient(cx,cy,0,cx,cy,R);og.addColorStop(0,'#ffffffcc');og.addColorStop(.35,col+'aa');og.addColorStop(1,col+'05');g.fillStyle=og;g.fill();
+  // frequency ring
+  g.lineCap='round';
+  for(let i=0;i<96;i++){const a=i/96*Math.PI*2+phase,v=state==='processing'||state==='connecting'||state==='reconnecting'?.18+.14*Math.sin(i*.5+ts/120):sm[i];
+    const r1=R*1.05,r2=r1+R*(.05+v*.62);g.strokeStyle=col;g.globalAlpha=.25+v*.75;g.lineWidth=2;g.beginPath();g.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);g.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);g.stroke()}
+  g.globalAlpha=1;
+  // orbit rings
+  g.strokeStyle=col+'40';g.lineWidth=1;for(let k=0;k<3;k++){g.beginPath();g.ellipse(cx,cy,R*(1.5+k*.16)*(1+lvl*.15),R*(.34+k*.06),k*1.05+phase*.6*(k%2?-1:1),0,Math.PI*2);g.stroke()}
+}
+requestAnimationFrame(frame);
+
+/* ======================= dashboard panels (live data only) ======================= */
+const TOOL_LABEL={business_overview:'the overview',installs:'installs',subscriptions_revenue:'subscriptions and revenue',conversion_funnel:'conversion',active_users:'active users',creators:'creators',meta_ads:'Meta ads'};
+const PANELS=[['installs','Installs'],['subs','Subscriptions'],['revenue','Revenue'],['meta','Meta ads'],['creators','Creators'],['conv','Conversion']];
+$('panels').innerHTML=PANELS.map(([k,t])=>`<article class="pn" id="p_${k}"><h3><span class="lbl">${t}</span><span class="tag wait" id="t_${k}">Loading</span></h3><div class="bd" id="b_${k}"><div class="sm">Loading…</div></div></article>`).join('');
+const fmtN=n=>n==null||isNaN(n)?'—':Math.round(+n).toLocaleString('en-CA');
+const fmtM=(n,c='CAD')=>n==null||isNaN(n)?'—':(c==='CAD'?'$':'')+(+n).toLocaleString('en-CA',{minimumFractionDigits:+n%1?2:0,maximumFractionDigits:2})+(c==='CAD'?'':' '+c);
+function setPanel(k,tag,html,hot){$('t_'+k).className='tag '+tag;$('t_'+k).textContent={live:'Live',off:'Not connected',err:'Error',wait:'Loading'}[tag];$('b_'+k).innerHTML=html;
+  if(hot){const p=$('p_'+k);p.classList.add('hot');clearTimeout(p._t);p._t=setTimeout(()=>p.classList.remove('hot'),4000)}}
+const rows=list=>`<div class="rows">${list.map(([a,b])=>`<div><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('')}</div>`;
+const spark=vals=>{if(!vals.length)return'';const mx=Math.max(1,...vals),w=280,h=46;const pts=vals.map((v,i)=>`${(i/(Math.max(1,vals.length-1))*w).toFixed(1)},${(h-3-(v/mx)*(h-8)).toFixed(1)}`).join(' ');return`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#00D9FF" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`};
+const bad=(o)=>o&&(o.connected===false||o.ok===false);
+const whyOf=o=>esc(o.missing||o.error||'Source unavailable');
+function updatePanel(tool,o,hot){
+  if(!o)return;
+  if(tool==='business_overview'){
+    if(bad(o)){['installs','subs'].forEach(k=>setPanel(k,o.connected===false?'off':'err',`<div class="why">${whyOf(o)}</div>`,hot));return}
+    const s=(o.signups_last_14_days||[]).map(x=>+x.n);
+    setPanel('installs','live',`<div class="big num">${fmtN(o.users&&o.users.today)}</div><div class="sm">new accounts today · ${fmtN(o.users&&o.users.week)} this week · ${fmtN(o.users&&o.users.total)} total</div>${spark(s)}`,hot);
+    const m=o.money||{};setPanel('subs','live',`<div class="big num">${fmtN(m.paying_subscribers)}</div><div class="sm">paying subscribers</div>${rows([['In trial',fmtN(m.trials)],['MRR',fmtM(m.mrr_cad)]])}`,hot);
+    if(o.creators)updatePanel('creators',{connected:true,creators:o.creators.map(c=>({name:c.name,signups:c.signups,paying_now:c.paying,owed_cad:c.owed_cad}))},false);
+  }
+  if(tool==='installs'){if(bad(o))return setPanel('installs',o.connected===false?'off':'err',`<div class="why">${whyOf(o)}</div>`,hot);
+    const v=(o.per_day_utc||[]).map(x=>x.installs);setPanel('installs','live',`<div class="big num">${fmtN(o.total)}</div><div class="sm">app first opens, last ${o.days} days</div>${spark(v)}`,hot)}
+  if(tool==='subscriptions_revenue'){const r=o.store_records||{};
+    if(bad(r))setPanel('revenue',r.connected===false?'off':'err',`<div class="why">${whyOf(r)}</div>`,hot);
+    else{setPanel('revenue','live',`<div class="big num">${fmtM(r.mrr_cad)}</div><div class="sm">MRR from store records</div>${rows([['Paying',fmtN(r.paying_subscribers)],['In trial',fmtN(r.in_trial)],['Churn 30d',r.churn_30d_pct!=null?r.churn_30d_pct+'%':fmtN(r.churned_30d)],['ARPPU 30d',fmtM(r.arppu_30d_cad)],['Refunds 30d',fmtN(r.refunds_30d)]])}${o.revenuecat_live&&o.revenuecat_live.connected===false?'<div class="why">RevenueCat live: not connected</div>':''}`,hot);
+      setPanel('subs','live',`<div class="big num">${fmtN(r.paying_subscribers)}</div><div class="sm">paying subscribers</div>${rows([['In trial',fmtN(r.in_trial)],['MRR',fmtM(r.mrr_cad)]])}`,false)}}
+  if(tool==='meta_ads'){if(bad(o))return setPanel('meta',o.connected===false?'off':'err',`<div class="why">${whyOf(o)}</div>`,hot);
+    const R=o.rows||[],sum=k=>R.reduce((a,x)=>a+(+x[k]||0),0),cur=(R[0]&&R[0].currency)||'CAD',imp=sum('impressions'),clk=sum('clicks_all');
+    setPanel('meta','live',`<div class="big num">${fmtM(sum('spend'),cur)}</div><div class="sm">spend, ${esc(String(o.range).replace('_',' '))}</div>${rows([['Impressions',fmtN(imp)],['Clicks (all)',fmtN(clk)],['CTR',imp?(clk/imp*100).toFixed(2)+'%':'—'],['Installs (attributed)',fmtN(sum('app_installs'))]])}`,hot)}
+  if(tool==='creators'){if(bad(o))return setPanel('creators',o.connected===false?'off':'err',`<div class="why">${whyOf(o)}</div>`,hot);
+    const C=o.creators||[];setPanel('creators','live',C.length?`<div class="big num">${fmtN(C.length)}</div><div class="sm">creators</div>${rows(C.slice(0,5).map(c=>[c.name,`${fmtN(c.signups)} signups · ${fmtN(c.paying_now)} paying`]))}`:'<div class="sm">No creators recorded yet.</div>',hot)}
+  if(tool==='conversion_funnel'){if(bad(o))return setPanel('conv',o.connected===false?'off':'err',`<div class="why">${whyOf(o)}</div>`,hot);
+    const w=(o.weekly_funnel||[])[0];setPanel('conv','live',w?`<div class="big num">${w.paywall_conversion_pct!=null?w.paywall_conversion_pct+'%':'—'}</div><div class="sm">paywall → purchase, week of ${esc(w.install_week)}</div>${rows([['Opened app',fmtN(w.opened)],['Finished onboarding',fmtN(w.onboarding_completed)],['Saw paywall',fmtN(w.saw_paywall)],['Started checkout',fmtN(w.started_checkout)],['Purchased',fmtN(w.purchased)]])}`:'<div class="sm">No funnel data recorded yet.</div>',hot)}
+}
+async function loadPanels(){
+  // panels load straight from the data function (no voice cost)
+  const jobs=[['business_overview',{}],['subscriptions_revenue',{}],['meta_ads',{range:'last_7d',level:'ad'}],['creators',{}],['conversion_funnel',{weeks:4}]];
+  await Promise.all(jobs.map(async([n,a])=>{try{updatePanel(n,await api('tool',{name:n,args:a}),false)}catch(e){
+    const k={business_overview:['installs','subs'],subscriptions_revenue:['revenue'],meta_ads:['meta'],creators:['creators'],conversion_funnel:['conv']}[n];k.forEach(x=>setPanel(x,'err',`<div class="why">${esc(e.message)}</div>`))}}));
+}
+setInterval(()=>{if(!$('app').hidden&&!document.hidden&&!active)loadPanels()},5*60e3);
+
+/* ======================= boot ======================= */
+(async()=>{
+  if(!sb){showSignin('JARVIS isn’t configured yet (missing Supabase key).');return}
+  const{data}=await sb.auth.getSession();
+  if(data.session)showApp(data.session);else showSignin();
+  sb.auth.onAuthStateChange((ev,sess)=>{if(ev==='SIGNED_OUT')showSignin()});
+})();
+}
+</script>
+</body>
+</html>
